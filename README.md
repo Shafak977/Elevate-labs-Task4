@@ -1,213 +1,164 @@
 # Elevate-labs-Task4
-# Superstore SQL Data Analysis
+📘 Chinook SQL Join Analysis – README
+📌 Project Overview
 
-## Project Overview
+This project demonstrates how to load and analyze the Chinook dataset using SQL joins to answer real business questions.
+The focus is on customers, orders, products, and categories, ensuring correct primary key and foreign key relationships, and using JOIN operations to extract insights.
 
-This project demonstrates the use of SQL to analyze a Superstore sales dataset.
-The dataset was imported from a CSV file into a MySQL database, and multiple SQL queries were executed to explore, validate, filter, aggregate, and analyze the data. Query results were also exported for reporting purposes.
+1️⃣ Dataset Loading & Table Design
 
----
+The Chinook dataset was loaded into a SQL database with the following tables:
 
-## Tools & Technologies
+Tables Used
 
-* Database: **MySQL**
-* Tool: **MySQL Workbench**
-* Data Source: **Superstore CSV Dataset**
+customers
 
----
+orders
 
-## Step 1: Database Creation
+products
 
-```sql
-CREATE DATABASE superstore;
-USE superstore;
-```
+categories
 
-**Description:**
-A new database schema named `superstore` was created to store and analyze the dataset.
+Primary & Foreign Key Mapping
 
----
+customers.customer_id → Primary Key
 
-## Step 2: Table Creation
+orders.order_id → Primary Key
 
-```sql
-CREATE TABLE item_details (
-    row_id INT,
-    order_id VARCHAR(255),
-    order_date DATE,
-    ship_date DATE,
-    ship_mode VARCHAR(255),
-    customer_id VARCHAR(20),
-    customer_name VARCHAR(50),
-    segment VARCHAR(255),
-    country VARCHAR(80),
-    city VARCHAR(100),
-    state VARCHAR(100),
-    postal_code VARCHAR(20),
-    region VARCHAR(50),
-    product_id VARCHAR(100),
-    category VARCHAR(255),
-    sub_category VARCHAR(100),
-    product_name VARCHAR(255),
-    sales DECIMAL(10,2),
-    quantity INT,
-    discount DECIMAL(10,4),
-    profit DECIMAL(10,2)
-);
-```
+orders.customer_id → Foreign Key → customers.customer_id
 
-**Description:**
-The table was created with appropriate data types:
+products.product_id → Primary Key
 
-* `DATE` for date columns
-* `DECIMAL` for monetary values
-* `VARCHAR` for text-based fields
+products.category_id → Foreign Key → categories.category_id
 
----
+order_items.order_id → Foreign Key → orders.order_id
 
-## Step 3: Data Import
+order_items.product_id → Foreign Key → products.product_id
 
-The CSV dataset was imported into the table using **MySQL Workbench – Table Data Import Wizard**.
-Date values were converted to `YYYY-MM-DD` format to ensure compatibility with MySQL.
+This structure ensures data integrity and supports meaningful join operations.
 
----
+2️⃣ INNER JOIN: Orders with Customers
 
-## Step 4: Data Validation Queries
+An INNER JOIN was used to combine orders with customer details.
 
-### Show Tables
+Purpose
 
-```sql
-SHOW TABLES;
-```
+To view which customers placed orders
 
-**Purpose:** Confirms successful table creation.
+To validate that order counts match between tables
 
----
+Validation
 
-### View All Records
+Order counts from the orders table matched the joined result
 
-```sql
-SELECT * FROM item_details;
-```
+Confirms no missing or duplicate records after join
 
-**Purpose:** Verifies that data was imported correctly.
+3️⃣ LEFT JOIN: Customers With No Orders
 
----
+A LEFT JOIN was performed between customers and orders.
 
-### Record Count Check
+Purpose
 
-```sql
-SELECT COUNT(*) FROM item_details;
-```
+To identify customers who never placed any orders
 
-**Purpose:** Ensures the number of records matches the original CSV file.
+These customers are important for marketing and retention strategies
 
----
+Result
 
-## Step 5: Filtering and Sorting
+Customers where orders.order_id IS NULL were identified as inactive users
 
-### Technology Category – Sorted by Sales
+4️⃣ Revenue per Product (Orders + Products)
 
-```sql
-SELECT *
-FROM item_details
-WHERE category = 'Technology'
-ORDER BY sales DESC;
-```
+A join between orders, order_items, and products was performed.
 
-**Purpose:**
-Filters products under the *Technology* category and sorts them to identify top-selling items.
+Calculation
+revenue = quantity × unit_price
 
----
+Purpose
 
-## Step 6: Aggregation and Grouping
+Calculate total revenue per product
 
-### Sales and Profit Summary by Category and Region
+Identify high-performing SKUs
 
-```sql
-SELECT 
-    SUM(sales) AS total_sales,
-    AVG(profit) AS average_profit,
-    COUNT(*) AS total_count,
-    category,
-    region
-FROM item_details
-GROUP BY category, region
-ORDER BY category;
-```
+5️⃣ Category-wise Revenue Distribution
 
-**Purpose:**
-Generates summary reports using aggregation functions such as `SUM`, `AVG`, and `COUNT`.
+Products were joined with categories and order data.
 
----
+Purpose
 
-## Step 7: HAVING Clause
+Aggregate revenue by category
 
-### Categories with Total Sales Greater Than 100,000
+Support product strategy and portfolio decisions
 
-```sql
-SELECT 
-    category,
-    SUM(sales) AS total_sales
-FROM item_details
-GROUP BY category
-HAVING SUM(sales) > 100000;
-```
+6️⃣ Filtering with WHERE Clause
 
-**Purpose:**
-Filters grouped results to show only categories with high total sales.
+Conditions were applied on joined tables using WHERE.
 
----
+Example Business Questions
 
-## Step 8: Date Range Filtering (BETWEEN)
+Sales in a specific region
 
-### Orders Between 2014 and 2016
+Sales between two dates
 
-```sql
-SELECT *
-FROM item_details
-WHERE order_date BETWEEN '2014-01-01' AND '2016-01-01';
-```
+Revenue for a specific category or product
 
-**Purpose:**
-Retrieves records within a specific date range.
+This allows flexible, real-world analysis.
 
----
+7️⃣ Use of Aliases
 
-## Step 9: Pattern Search (LIKE)
+Clear aliases were used throughout all queries for readability:
 
-### Orders for Customers Whose Name Starts with ‘A’
+Table	Alias
+customers	c
+orders	o
+products	p
+categories	cat
+order_items	oi
 
-```sql
-SELECT *
-FROM item_details
-WHERE order_date BETWEEN '2014-01-01' AND '2016-01-01'
-AND customer_name LIKE 'A%';
-```
+This improves scalability and professionalism of SQL queries.
 
-**Purpose:**
-Combines `BETWEEN` and `LIKE` to filter data based on date range and customer name pattern.
+8️⃣ Exporting Results & Business Insights
+Export
 
----
+Final joined query results were exported to CSV format
 
-## Step 10: Exporting Results
+Used for reporting and visualization
 
-Query results were exported into CSV files using **MySQL Workbench’s Export Resultset to CSV** feature for reporting and documentation.
+Business Insights (Example)
 
----
+Top 3 products contribute a significant percentage of total revenue, indicating revenue concentration.
 
-## Deliverables
+Certain customer segments have never placed orders, representing an opportunity for targeted marketing campaigns.
 
-* `item_details` table with cleaned and structured data
-* SQL queries saved in a `.sql` file
-* Exported CSV result files
-* This `README.md` file documenting all SQL operations
+A small number of categories generate most of the revenue, suggesting focus areas for inventory and promotions.
 
----
+9️⃣ SQL File Organization
 
-## Conclusion
+All final working queries were stored in a single SQL file:
 
-This project demonstrates end-to-end SQL data handling, including database creation, data import, validation, filtering, aggregation, grouping, and exporting results. It follows a professional SQL workflow suitable for data analysis and reporting.
+📄 chinook_analysis.sql
 
----
+Contents
 
+Table creation statements
+
+Join queries
+
+Aggregation queries
+
+Filtering queries
+
+Inline comments explaining logic
+
+This ensures:
+
+Reproducibility
+
+Easy review
+
+Professional documentation
+
+✅ Conclusion
+
+This project demonstrates effective use of SQL JOINs, filtering, aggregation, and exports to analyze business data.
+The Chinook dataset serves as a strong example of how relational databases support decision-making through structured queries.
